@@ -1,9 +1,9 @@
 import 'dart:convert';
-
 import 'package:http/http.dart' as http;
-
+import '../../../model/artists/artists.dart';
 import '../../../model/songs/song.dart';
 import '../../dtos/song_dto.dart';
+import '../artists/artist_repo_firebase.dart';
 import 'song_repository.dart';
 
 class SongRepositoryFirebase extends SongRepository {
@@ -21,8 +21,11 @@ class SongRepositoryFirebase extends SongRepository {
       final Map<String, dynamic> songJson = json.decode(response.body);
       List<Song> songs = [];
 
-      for (var song in songJson.entries) {
-        songs.add(SongDto.fromJson(song.value, song.key));
+      for (var songEntries in songJson.entries) {
+        Song song = SongDto.fromJson(songEntries.value, songEntries.key);
+        final artistRepo = ArtistRepoFirebase();
+        Artists? artists = await artistRepo.fetchArtistById(song.artistId);
+        songs.add(Song(id: song.id, title:song.title, artistId: song.artistId, duration: song.duration, imageUrl: song.imageUrl, artist: artists));
       }
 
       return songs;
@@ -34,4 +37,5 @@ class SongRepositoryFirebase extends SongRepository {
 
   @override
   Future<Song?> fetchSongById(String id) async {}
+
 }
